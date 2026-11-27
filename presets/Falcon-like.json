@@ -1,0 +1,15 @@
+{
+  "name": "Falcon-like",
+  "variables": [
+    {"id":"mass","default":3.2},
+    {"id":"wing_area","default":0.95},
+    {"id":"wingspan","default":3.8},
+    {"id":"h0","default":600.0},
+    {"id":"V0","default":18.0},
+    {"id":"gamma0","default":-5.0},
+    {"id":"alpha","default":4.0},
+    {"id":"lift_curve_slope","default":5.5},
+    {"id":"CD0","default":0.024},
+    {"id":"oswald_efficiency","default":0.82}
+  ]
+}

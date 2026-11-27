@@ -1,0 +1,15 @@
+{
+  "name": "Training glider",
+  "variables": [
+    {"id":"mass","default":4.0},
+    {"id":"wing_area","default":1.2},
+    {"id":"wingspan","default":5.0},
+    {"id":"h0","default":500.0},
+    {"id":"V0","default":14.0},
+    {"id":"gamma0","default":-3.0},
+    {"id":"alpha","default":5.0},
+    {"id":"lift_curve_slope","default":5.0},
+    {"id":"CD0","default":0.02},
+    {"id":"oswald_efficiency","default":0.85}
+  ]
+}

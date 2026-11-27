@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biomimetic Bird Glider Simulator</title>
+  <link rel="stylesheet" href="/static/style.css?v=2006">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Cognitive Science / Calculus Flight Control</p>
+      <h1>Biomimetic Bird Glider</h1>
+    </div>
+    <div class="connection">
+      <span id="connectionDot"></span>
+      <span id="connectionText">Connecting</span>
+    </div>
+  </header>
+
+  <main class="dashboard dashboard-stage7">
+    <section class="simulation-panel">
+      <div class="toolbar">
+        <button id="startBtn" type="button">Start</button>
+        <button id="pauseBtn" type="button">Pause</button>
+        <button id="resetBtn" type="button">Reset</button>
+        <label class="speed-control">
+          Speed
+          <select id="speedSelect">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+            <option value="5">5x</option>
+            <option value="10">10x</option>
+          </select>
+        </label>
+      </div>
+      <div class="canvas-shell">
+        <canvas id="gliderCanvas"></canvas>
+        <canvas id="miniMap" aria-label="Full trajectory mini-map"></canvas>
+        <div id="errorBanner" class="error-banner" hidden></div>
+      </div>
+    </section>
+
+    <aside class="telemetry-panel">
+      <h2>Live telemetry</h2>
+      <div class="telemetry-grid">
+        <article><span>Altitude</span><strong id="altitudeValue">-- m</strong></article>
+        <article><span>Airspeed</span><strong id="speedValue">-- m/s</strong></article>
+        <article><span>Flight angle</span><strong id="gammaValue">-- deg</strong></article>
+        <article><span>Range</span><strong id="rangeValue">-- m</strong></article>
+        <article><span>Time</span><strong id="timeValue">-- s</strong></article>
+        <article><span>State</span><strong id="stateValue">Paused</strong></article>
+      </div>
+      <section class="telemetry-chart">
+        <h3>Altitude &amp; airspeed history</h3>
+        <div class="telemetry-chart-canvas">
+          <canvas id="telemetryOverviewChart" aria-label="Live altitude and airspeed chart"></canvas>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <section class="stage7-section">
+    <nav class="tabbar" aria-label="Dashboard sections">
+      <button class="tab active" data-tab="variablesTab" type="button">Variables</button>
+      <button class="tab" data-tab="chartsTab" type="button">Live charts</button>
+      <button class="tab" data-tab="graphsTab" type="button">MATLAB graphs</button>
+      <button class="tab" data-tab="theoryTab" type="button">Theory</button>
+    </nav>
+
+    <div id="variablesTab" class="tab-panel active">
+      <div class="registry-toolbar">
+        <label>Preset
+          <select id="presetSelect">
+            <option value="">Select preset</option>
+          </select>
+        </label>
+        <button id="exportSetup" type="button">Export setup</button>
+        <label class="import-button">Import setup
+          <input id="importSetup" type="file" accept=".json,application/json">
+        </label>
+        <button id="addVariable" type="button">Add variable</button>
+      </div>
+      <div id="variableErrorSummary" class="error-summary" hidden></div>
+      <div id="variableGroups" class="variable-groups"></div>
+    </div>
+
+    <div id="chartsTab" class="tab-panel">
+      <div class="chart-grid">
+        <article><h3>Altitude vs time</h3><canvas id="altitudeChart"></canvas></article>
+        <article><h3>Speed vs time</h3><canvas id="speedChart"></canvas></article>
+        <article><h3>Glide ratio vs time</h3><canvas id="glideChart"></canvas></article>
+        <article><h3>Energy vs time</h3><canvas id="energyChart"></canvas></article>
+        <article><h3>Alpha vs time</h3><canvas id="alphaChart"></canvas></article>
+      </div>
+    </div>
+
+    <div id="graphsTab" class="tab-panel">
+      <div class="graph-toolbar">
+        <button id="generateGraphs" type="button">Generate MATLAB graphs</button>
+        <span id="graphStatus"></span>
+      </div>
+      <div id="graphGallery" class="graph-gallery"></div>
+    </div>
+
+    <div id="theoryTab" class="tab-panel">
+      <div class="theory-grid">
+        <article><h3>ODE</h3><code>dx/dt = V cos(gamma) + Wx</code><p>Differential equation for horizontal motion.</p></article>
+        <article><h3>ODE</h3><code>dh/dt = V sin(gamma) + Wh</code><p>Thermal updraft and downdraft enter the vertical ODE.</p></article>
+        <article><h3>ODE</h3><code>m dV/dt = -D - mg sin(gamma)</code><p>Derivative of airspeed under drag and gravity.</p></article>
+        <article><h3>Derivative</h3><code>CL = CL0 + a alpha</code><p>Lift coefficient varies linearly with angle of attack.</p></article>
+        <article><h3>Optimization</h3><code>d(CL/CD)/dCL = 0</code><p>Calculates CL*, alpha*, and maximum lift-to-drag ratio.</p></article>
+        <article><h3>Partial derivatives</h3><code>d(GL)/(d alpha), d(GL)/(d S), d(GL)/(d m)</code><p>Finite-difference sensitivity measures.</p></article>
+        <article><h3>Hessian</h3><code>H = [[G_alpha_alpha, G_alpha_V], [G_alpha_V, G_VV]]</code><p>A negative diagonal and positive determinant confirm a local maximum.</p></article>
+        <article><h3>Integral</h3><code>Range = integral(V cos(gamma) dt)</code><p>Numerical trapezoidal line integral.</p></article>
+        <article><h3>Integral</h3><code>Drag work = integral(D V dt)</code><p>Calculates dissipated mechanical energy.</p></article>
+        <article><h3>Vector field</h3><code>F(x,h) = (Wx(x,h,t), Wh(x,h,t))</code><p>Wind divergence, curl, and line integral are displayed on the map.</p></article>
+        <article><h3>PID control</h3><code>u = Kp e + Ki integral(e dt) + Kd de/dt</code><p>Calculus-based subconscious controller with anti-windup and actuation limits.</p></article>
+        <article><h3>Energy</h3><code>dE/dt = mg dh/dt + mV dV/dt</code><p>Must equal -DV plus wind work.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <script src="/static/sim.js?v=2002" defer></script>
+  <script src="/static/app.js?v=2002" defer></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "Albatross-like",
+  "variables": [
+    {"id":"mass","default":4.8},
+    {"id":"wing_area","default":1.45},
+    {"id":"wingspan","default":5.8},
+    {"id":"h0","default":700.0},
+    {"id":"V0","default":16.0},
+    {"id":"gamma0","default":-2.0},
+    {"id":"alpha","default":6.0},
+    {"id":"lift_curve_slope","default":5.2},
+    {"id":"CD0","default":0.018},
+    {"id":"oswald_efficiency","default":0.88}
+  ]
+}
